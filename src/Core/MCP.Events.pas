@@ -199,6 +199,14 @@ begin
   Result := fInstance;
 end;
 
+// A callback is a method of an object: both halves identify it. "@Callback" alone is
+// only the code address, equal for every instance of the class.
+function SameCallback(const A, B: TMCPEventCallback): Boolean;
+begin
+  Result := (TMethod(A).Code = TMethod(B).Code) and
+            (TMethod(A).Data = TMethod(B).Data);
+end;
+
 procedure TMCPEventBus.Subscribe(const EventType: RawUtf8; Callback: TMCPEventCallback);
 var
   i, n: PtrInt;
@@ -211,7 +219,7 @@ begin
     // Check if already subscribed
     for i := 0 to High(fSubscriptions) do
       if IdemPropNameU(fSubscriptions[i].EventType, EventType) and
-         (@fSubscriptions[i].Callback = @Callback) then
+         SameCallback(fSubscriptions[i].Callback, Callback) then
         Exit; // Already subscribed
 
     // Add new subscription
@@ -237,13 +245,10 @@ begin
   try
     for i := High(fSubscriptions) downto 0 do
       if IdemPropNameU(fSubscriptions[i].EventType, EventType) and
-         (@fSubscriptions[i].Callback = @Callback) then
+         SameCallback(fSubscriptions[i].Callback, Callback) then
       begin
-        // Remove by shifting remaining elements
-        if i < High(fSubscriptions) then
-          Move(fSubscriptions[i + 1], fSubscriptions[i],
-            (High(fSubscriptions) - i) * SizeOf(TMCPEventSubscription));
-        SetLength(fSubscriptions, Length(fSubscriptions) - 1);
+        // Not Move() + SetLength(): the record holds a reference-counted string.
+        Delete(fSubscriptions, i, 1);
         TSynLog.Add.Log(sllDebug, 'EventBus: Unsubscribed from [%]', [EventType]);
         Exit;
       end;

@@ -288,7 +288,9 @@ begin
   // still writable (Stop runs after fActive is cleared and would skip it)
   SendSubscriptionTeardowns;
 
-  // Mark as inactive
+  // Mark as inactive. Unsubscribe here: Stop does nothing once fActive is cleared, and
+  // whatever is published during the host's teardown would reach a freed transport.
+  UnsubscribeFromEventBus;
   fActive := False;
   LogToStderr('Stdio transport stopped (EOF or shutdown)');
 end;
