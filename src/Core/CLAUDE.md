@@ -36,7 +36,7 @@ This folder contains the infrastructure units the other MCP server layers depend
 - `MCP_EVENT_CANCELLED`
 - `MCP_EVENT_SEND_NOTIFICATION` (`'__internal/send_notification'`) — host passthrough: the stdio transport subscribes and forwards `{method, params}` verbatim, so a host application can emit any server-initiated notification without the framework knowing the method.
 
-**Consumers**: All managers in `src/Managers/` publish events. `TMCPHttpTransport` subscribes to broadcast them as SSE. `EmitProgress()` is a convenience wrapper for tool implementations to report progress via `MCP_EVENT_PROGRESS`.
+**Consumers**: The managers in `src/Managers/` publish events, except Completion. `TMCPHttpTransport` subscribes to broadcast them as SSE, and `TMCPStdioTransport` forwards the list-changed, resources-updated and send-notification events (not message, progress or cancelled). `EmitProgress()` is a convenience wrapper for tool implementations to report progress via `MCP_EVENT_PROGRESS`.
 
 ### MCP.RequestProcessor.pas — JSON-RPC Dispatch and Protocol Eras
 
