@@ -65,7 +65,7 @@ Client (JSON-RPC 2.0)
 
 **Event Bus**: `TMCPEventBus.GetInstance` singleton. Managers publish events (`MCP_EVENT_TOOLS_LIST_CHANGED`, `MCP_EVENT_RESOURCES_UPDATED`, etc.), transports subscribe to broadcast SSE notifications. Thread-safe with critical sections; queues events when no subscribers exist.
 
-**Transport Abstraction**: `IMCPTransport` interface + `TMCPTransportBase` base class providing graceful shutdown (5s timeout), pending request tracking, and signal handling. `TMCPTransportFactory` creates the appropriate transport from config.
+**Transport Abstraction**: `IMCPTransport` interface + `TMCPTransportBase` base class providing graceful shutdown (5s timeout), pending request tracking, and signal handling. `TMCPTransportFactory` only parses the transport type and builds the config (`ParseTransportType`, `ConfigFromSettings`); its `CreateTransport`/`CreateFromString` raise an exception, and the host program creates `TMCPStdioTransport` or `TMCPHttpTransport` itself (see `RunWithTransport` in `MCPServer.dpr`).
 
 ### Extending the Server
 
@@ -133,6 +133,6 @@ Decision (2026-08-21): **deferred until the HTTP transport is actually exposed p
 2. Token validation in two modes: **local JWT** via `mormot.crypt.jwt` (already in the mORMot2 dependency; RFC 9068: JWKS signature + `aud` + `exp` + `scope`) as default, plus an `OnValidateAccessToken` callback so the host decides (RFC 7662 introspection fits there when the IdP doesn't issue JWTs).
 3. Settings: `RequireBearerAuth`, issuer list, canonical audience URI, required scopes.
 4. Fits the modern 2026-07-28 stateless era naturally: Bearer on every POST, no sessions.
-5. **Order: TLS first, OAuth second** — the spec requires HTTPS on all endpoints. Sequence: finish `SPEC-tls-support.md`, then a new `SPEC-oauth-resource-server.md`.
+5. **OAuth goes on top of TLS** — the spec requires HTTPS on all endpoints. TLS is already implemented (`--tls` with `--cert`/`--key`/`--key-password`, or `--tls-self-signed` for development; `SPEC-tls-support.md`), but only `MCPServer.dpr` parses those switches: the Free Pascal entry point `MCPServer.lpr` does not. The next step is a new `SPEC-oauth-resource-server.md`.
 
 Estimated effort (resource-server side): 1-2 days including tests. Note: a static bearer API key scheme (`Authorization: Bearer key:secret`) only shares the header syntax with this — it is not OAuth (no issuer, no expiry/scopes/audience, no discovery) and does not satisfy the MCP authorization spec.
