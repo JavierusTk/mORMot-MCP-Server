@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-mORMot2 MCP Server: a high-performance Model Context Protocol (MCP) server implementing the **2026-07-28 specification** (stateless per-request model) with full backward compatibility down to **2024-11-05** (initialize/session model), built on the [mORMot2](https://github.com/synopse/mORMot2) framework. Pure Pascal, no external dependencies beyond mORMot2. Dual-compiler: Delphi 10.3+ and Free Pascal 3.2+.
+mORMot2 MCP Server: a high-performance Model Context Protocol (MCP) server implementing the **2026-07-28 specification** (stateless per-request model) with full backward compatibility down to **2024-11-05** (initialize/session model), built on the [mORMot2](https://github.com/synopse/mORMot2) framework. Pure Pascal, no external dependencies beyond mORMot2. Targets Delphi 10.3+ and, as best effort, Free Pascal 3.2+ (see "Building").
 
 **Dual-era model**: each request's protocol era is resolved from `_meta['io.modelcontextprotocol/protocolVersion']` (authoritative) and/or the `MCP-Protocol-Version` HTTP header. Versions >= 2026-07-28 follow the *modern* stateless path (no initialize, no sessions, `resultType` + `serverInfo` + cache hints on results, `server/discover`, `subscriptions/listen`); older versions follow the *legacy* path unchanged (initialize handshake, `Mcp-Session-Id`, GET SSE stream, `ping`, `logging/setLevel`, `resources/subscribe`). The era logic lives in `src/Core/MCP.RequestProcessor.pas`.
 
@@ -14,9 +14,11 @@ mORMot2 MCP Server: a high-performance Model Context Protocol (MCP) server imple
 # Delphi (command line)
 msbuild MCPServer.dproj /p:Config=Release /p:Platform=Win64
 
-# Free Pascal / Lazarus
+# Free Pascal / Lazarus (best effort: not built or tested)
 lazbuild MCPServer.lpi
 ```
+
+**Free Pascal is best effort**: `MCPServer.lpr`/`.lpi` are kept in the repo, but nobody builds or tests them and there is no CI. Verify changes with Delphi, and do not claim that the Free Pascal build works unless you have just compiled it.
 
 **mORMot2 dependency**: Source expected at `W:\mORMot2\` (Windows) / `../mORMot2/` (Lazarus relative path). Subfolders used: `src/core`, `src/lib`, `src/net`, `src/crypt`.
 
